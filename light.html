@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eee8d8"><title>Луч / 03</title>
+<style>
+:root{color-scheme:light;--paper:#eee8d8;--light:#f9f4e7;--ink:#191a22;--blue:#203c95;--red:#af3e28;--line:#bcb39e;--dim:#58574e;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:repeating-linear-gradient(0deg,#433c1f04 0 1px,transparent 1px 5px),var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}main{max-width:1070px;margin:auto;padding:16px clamp(13px,5vw,47px) 25px}header,.intro,.bench-head,.actions,.stats{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{border-block:2px solid var(--ink);padding:10px 0;font:11px var(--mono);letter-spacing:.11em}header a{color:var(--blue);text-underline-offset:3px;font-weight:700}.intro{position:relative;align-items:end;isolation:isolate;padding:23px 0 16px}.intro:after{content:"";position:absolute;inset:10% 12% 5% 48%;z-index:-1;background:repeating-linear-gradient(143deg,transparent 0 12px,#203c9523 12px 13px,transparent 14px 19px);mask-image:radial-gradient(closest-side,black 10%,transparent 100%);pointer-events:none}.stamp{display:inline-block;color:var(--red);border:1px solid;padding:2px 6px;transform:rotate(-4deg);margin-right:6px}.kicker,.stats,.tag,.legend,footer{font:11px var(--mono);letter-spacing:.075em}.kicker{color:var(--blue);font-weight:700;margin-bottom:8px}h1{font:700 clamp(59px,11vw,120px)/.8 Georgia,serif;letter-spacing:-.105em;margin:0}h1 span{display:inline-block;color:var(--red);font:500 .37em var(--mono);letter-spacing:-.12em;margin-left:.35em;vertical-align:15%}.intro p{margin:10px 0 0;color:var(--dim)}nav{display:flex;gap:5px}button{font:inherit;color:inherit;cursor:pointer;background:var(--light);border:1px solid var(--ink);border-radius:0;padding:7px 10px;touch-action:manipulation}button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}button:disabled{opacity:.42;cursor:default}nav button{font:700 12px var(--mono);min-width:40px;min-height:39px}nav button[aria-current=true],#next{background:var(--blue);color:white;border-color:var(--blue)}nav button[data-done=true]:not([aria-current=true]){border-bottom:4px solid var(--blue)}.bench{border:1px solid var(--ink);background:var(--light);box-shadow:5px 5px 0 #191a2223;padding:clamp(10px,2.4vw,25px)}.bench-head{border-bottom:1px solid var(--line);margin-bottom:4px;padding-bottom:9px}h2{font:700 clamp(20px,4vw,29px)/1.1 Georgia,serif;margin:0;letter-spacing:-.025em}.tag{padding:5px 7px;background:var(--ink);color:white}.board{position:relative;width:min(100%,520px);aspect-ratio:1;margin:auto;isolation:isolate}.board svg{width:100%;height:100%;display:block}.mirror{border:0;background:transparent;position:absolute;padding:0;z-index:2;display:grid;place-items:center;width:11.11112%;height:11.11112%;min-width:0;min-height:0}.mirror:hover,.mirror:focus-visible{background:#fff7}.mirror:before{content:"";width:64%;height:3px;background:var(--ink);box-shadow:0 2px 0 #4962925c;transform:rotate(-45deg);border-radius:2px;transition:transform 130ms ease}.mirror[data-flip=true]:before{transform:rotate(45deg)}.mirror:after{content:"";position:absolute;width:3px;height:3px;background:#fff;border-radius:50%}.legend{display:flex;flex-wrap:wrap;gap:8px 13px;justify-content:center;color:var(--dim);margin:-4px 0 10px}.legend i{display:inline-block;width:7px;height:7px;vertical-align:1px;margin-right:4px;background:var(--blue)}.legend .target{border:1px solid var(--red);background:transparent;border-radius:50%}.legend .slash{background:var(--ink);width:10px;height:2px;transform:rotate(-45deg);vertical-align:3px}.bottom{border-top:1px solid var(--line);padding-top:10px}.stats{color:var(--dim);gap:5px}.actions{justify-content:flex-start}.actions button{min-height:38px;font-size:13px}#next[hidden]{display:none}#note{margin:8px 0 0;font-size:13px;color:var(--dim);min-height:20px}footer{margin-top:16px;color:var(--dim);text-align:center}
+@media(min-width:800px){.bench-layout{display:grid;grid-template-columns:1fr 202px;gap:25px;align-items:center}.bottom{border-top:0;border-left:1px solid var(--line);padding:12px 0 12px 17px}.stats{justify-content:flex-start;margin-bottom:10px}.actions{margin-top:13px}.legend{margin-bottom:0}.board{max-width:555px}}
+@media(max-width:610px){.intro{align-items:flex-start;flex-direction:column;gap:10px}.intro:after{inset:4% 0 30% 46%}.tag,.legend{font-size:9px}.stats{font-size:10px}.stats .actions{margin-left:auto}footer{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.mirror:before{transition:none}}
+</style></head>
+<body><main><header><span>◈ БЮРО ПАРАЛЛЕЛЕЙ</span><a href="./">← К ЭХУ</a></header>
+<section class="intro"><div><div class="kicker"><span class="stamp">ТИРАЖ 03</span> АТЛАС ОПТИКИ</div><h1>ЛУЧ<span>/03</span></h1><p>Поворачивай зеркала. Выведи каждый луч к метке своего цвета.</p></div><nav id="levels" aria-label="Опыты"></nav></section>
+<section class="bench"><div class="bench-head"><h2 id="title"></h2><span class="tag" id="tag"></span></div>
+<div class="bench-layout"><div><div class="board" id="board" role="group" aria-label="Поле зеркал"><svg id="svg" viewBox="0 0 900 900" aria-hidden="true"></svg><div id="mirrors"></div></div>
+<div class="legend"><span><i></i>ИСТОЧНИК</span><span><i class="slash"></i>ЗЕРКАЛО</span><span><i class="target"></i>ВЫХОД</span></div></div>
+<div class="bottom"><div class="stats"><span id="turns"></span><span id="best"></span></div><div class="actions"><button id="undo" type="button">Отменить</button><button id="reset" type="button">Сначала</button><button id="next" type="button" hidden>Дальше →</button></div><p id="note" role="status"></p></div></div></section>
+<footer>ОПТИЧЕСКАЯ СЕРИЯ · ЧЕТЫРЕ ОПЫТА</footer></main>
+<script id="engine">
+"use strict";
+const LEVELS=[{"title":"Первый отблеск","w":7,"s":[[-1,3,0]],"g":[[7,1]],"m":[[2,3],[2,1],[5,4]],"walls":[[4,5]],"start":3,"hint":"Поверни зеркала на пути синего луча. Свету нужно выйти справа, через синюю метку.","par":2},{"w":7,"m":[[4,1],[4,4],[5,5],[1,4],[0,3],[4,5],[4,6],[0,4]],"walls":[[6,5],[2,3],[3,2],[5,0]],"s":[[-1,5,0]],"start":160,"g":[[1,-1]],"title":"Ломаная линия","hint":"Стены поглощают свет. Ищи путь через несколько зеркал.","par":3},{"w":7,"m":[[2,5],[0,3],[3,3],[1,3],[3,5],[0,2],[1,2],[2,4],[5,0]],"walls":[[4,3],[6,1],[4,1],[4,5]],"s":[[-1,2,0],[2,7,3]],"start":25,"g":[[0,-1],[1,7]],"title":"Два цвета","hint":"Синий и красный лучи могут пересекаться. Каждому нужен выход своего цвета.","par":4},{"w":7,"m":[[0,3],[3,3],[2,3],[1,1],[3,0],[5,3],[3,4],[0,6],[5,4],[1,0]],"walls":[[1,3],[5,5],[4,2],[5,1]],"s":[[-1,1,0],[2,7,3]],"start":574,"g":[[3,-1],[7,0]],"title":"Общее зеркало","hint":"Некоторые зеркала нужны обоим лучам. Поворот одного может изменить сразу две траектории.","par":5}];
+function trace(L,mask,s){
+ const W=L.w,D=[[1,0],[0,1],[-1,0],[0,-1]],hit=[];const m=new Map(L.m.map(([x,y],i)=>[x+','+y,i]));
+ let [x,y,d]=s;const seen=new Set(),points=[[x,y]];
+ while(1){x+=D[d][0];y+=D[d][1];points.push([x,y]);if(x<0||y<0||x>=W||y>=W)return {exit:[x,y],points,hit};
+ if(L.walls?.some(([X,Y])=>x===X&&y===Y))return {exit:null,points,hit};
+ const key=x+','+y+','+d;if(seen.has(key))return {exit:null,points,hit};
+ seen.add(key);const i=m.get(x+','+y);if(i!==undefined){hit.push(i);d=(mask>>i)&1?[1,0,3,2][d]:[3,2,1,0][d];}}
+}
+function compare(L,mask){return L.s.every((s,i)=>trace(L,mask,s).exit?.join()===L.g[i].join())}
+</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),ink="#191a22",colors=["#203c95","#af3e28"],xy=v=>(v+1.5)*100;
+const fixed='<defs><pattern id="wall" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#d4cbc0"/><path d="M0 0V14" stroke="#84766b" stroke-width="4"/></pattern><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#b1aeaa" stroke-width="2"/></pattern></defs><rect x="100" y="100" width="700" height="700" fill="#eae4d7" stroke="#191a22" stroke-width="2"/><rect x="100" y="100" width="700" height="700" fill="url(#grid)"/>';
+let record={};try{const v=JSON.parse(localStorage.getItem("atlas03"));if(v&&typeof v==="object")record=v}catch{}
+let L,i,mask,stack,won;
+function open(j){i=j;L=LEVELS[j];mask=L.start;stack=[];won=false;el("title").textContent=String(i+1).padStart(2,"0")+" / "+L.title;el("tag").textContent=L.s.length===1?"ОДИН ЛУЧ":"ДВА ЛУЧА";
+el("mirrors").replaceChildren(...L.m.map(([x,y],k)=>{const b=document.createElement("button");b.type="button";b.className="mirror";b.style.left=(x+1)*100/9+"%";b.style.top=(y+1)*100/9+"%";b.onclick=()=>rotate(k);return b;}));update();}
+function rotate(k){if(won)return;stack.push(mask);mask^=1<<k;update();}
+function update(){
+ const paths=L.s.map(s=>trace(L,mask,s));const hits=paths.map((r,j)=>r.exit?.join()===L.g[j].join());won=hits.every(Boolean);
+ let markup=fixed+L.walls.map(([x,y])=>'<rect x="'+(x+1)*100+'" y="'+(y+1)*100+'" width="100" height="100" fill="url(#wall)"/>').join("");
+ paths.forEach((v,j)=>{const col=colors[j],pts=v.points.map(([x,y])=>xy(x)+","+xy(y)).join(" ");
+  markup+='<polyline points="'+pts+'" fill="none" stroke="#fff9e9" stroke-width="14" stroke-linejoin="round"/><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="7" stroke-linejoin="round" opacity="'+(hits[j]?1:.8)+'"/>';
+  const [sx,sy]=L.s[j].map(xy),[gx,gy]=L.g[j].map(xy);
+  markup+='<rect x="'+(sx-15)+'" y="'+(sy-15)+'" width="30" height="30" rx="3" fill="'+col+'"/><circle cx="'+gx+'" cy="'+gy+'" r="20" stroke="'+col+'" stroke-width="5" fill="'+(hits[j]?col:"#f9f4e7")+'"/>';
+ });el("svg").innerHTML=markup;
+ [...el("mirrors").children].forEach((b,k)=>{const [x,y]=L.m[k],flipped=Boolean(mask&(1<<k));b.dataset.flip=String(flipped);b.setAttribute("aria-label","Повернуть зеркало: ряд "+(y+1)+", клетка "+(x+1)+", наклон "+(flipped?"слева сверху":"слева снизу"));});
+ if(won){record[i]=Math.min(record[i]??Infinity,stack.length);try{localStorage.setItem("atlas03",JSON.stringify(record));}catch{}}
+ [...el("levels").children].forEach((b,j)=>{b.setAttribute("aria-current",String(j===i));b.dataset.done=String(Number.isFinite(record[j]));});
+ el("turns").textContent="ПОВОРОТЫ "+stack.length+" / ЦЕЛЬ "+L.par;el("best").textContent=Number.isFinite(record[i])?"РЕКОРД "+record[i]:"";
+ el("note").textContent=won?(stack.length===L.par?"Точно в цель. Меньше поворотов не нужно.":"Свет дошёл. Можно попробовать короче."):L.hint;
+ el("next").hidden=!won;el("next").textContent=i===LEVELS.length-1?"На первый ↺":"Дальше →";el("undo").disabled=!stack.length;
+}
+function undo(){if(stack.length){mask=stack.pop();update();}}
+LEVELS.forEach((v,j)=>{const b=document.createElement("button");b.type="button";b.textContent=String(j+1).padStart(2,"0");b.setAttribute("aria-label","Опыт "+(j+1)+": "+v.title);b.onclick=()=>open(j);el("levels").append(b);});
+el("undo").onclick=undo;el("reset").onclick=()=>open(i);el("next").onclick=()=>open((i+1)%LEVELS.length);
+document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k==="z"||k==="я")undo();if(k==="r"||k==="к")open(i);});
+open(0);
+</script></body></html>
