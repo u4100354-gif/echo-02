@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node verify.cjs && node verify-light.cjs
-      - run: mkdir public && cp index.html sea.html light.html public/
+      - run: mkdir public && cp index.html sea.html light.html cat.html public/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
