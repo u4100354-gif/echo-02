@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070e19"><title>Карманное море</title>
+<style>
+*{box-sizing:border-box}html{background:#070e19;color:#f6e8d0;color-scheme:dark;min-height:100%}body{margin:0;font:15px/1.45 system-ui,sans-serif;min-height:100svh;background:radial-gradient(ellipse at 60% 4%,#23364a,transparent 58%)}main{max-width:980px;margin:auto;padding:17px clamp(13px,5vw,47px) 25px}header,.actions,.dock{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{font:11px ui-monospace,monospace;letter-spacing:.13em;color:#a8bed2;border-bottom:1px solid #57677c;padding-bottom:10px}a{color:inherit;text-underline-offset:3px}h1{font:italic 600 clamp(38px,8vw,82px)/.93 Georgia,serif;letter-spacing:-.065em;margin:19px 0 7px}p{margin:0 0 12px;color:#c2c9d1;font-size:14px}.stage{position:relative;border:1px solid #607188;border-radius:4px;overflow:hidden;background:#0b1528;box-shadow:0 16px 70px #0007}.stage:after{content:"";position:absolute;inset:8px;border:1px solid #c8d6ed28;pointer-events:none}canvas{display:block;width:100%;height:clamp(330px,56svh,570px);touch-action:none;cursor:crosshair}.dock{margin-top:11px}.actions{justify-content:flex-start}button{background:#152238;border:1px solid #617089;border-radius:3px;color:#ffeed3;min-height:41px;padding:7px 10px;font:inherit;cursor:pointer}button:hover{background:#273c56}button:focus-visible,canvas:focus-visible,a:focus-visible{outline:2px solid #f6c784;outline-offset:3px}.counter{font:10px ui-monospace,monospace;letter-spacing:.1em;color:#a8bed2}
+</style></head>
+<body><main><header><a href="./">← К ЭХУ</a><span>ГИДРОФОН / ОПЫТ № 01</span></header>
+<h1>Карманное море</h1><p>Проведи пальцем по воде. Две волны встретятся, и рисунок изменится.</p>
+<div class="stage"><canvas id="water" tabindex="0" role="img" aria-label="Интерактивное море. Нажми пробел, чтобы создать волну."></canvas></div>
+<div class="dock"><div class="actions"><button id="theme" type="button">Свет: луна</button><button id="freeze" type="button" aria-pressed="false">Замереть</button><button id="save" type="button">Скачать кадр</button></div><span class="counter" id="status" role="status">БЕЗ СЧЁТА И БЕЗ СПЕШКИ</span></div>
+</main><script>
+"use strict";
+const by=id=>document.getElementById(id);
+const c=by("water"),g=c.getContext("2d"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const themes=[
+ {name:"луна",sky:"#0b1426",mist:"#283d59",deep:"#07131d",sun:"#f5ddb1",line:"107,198,231",shine:"255,207,146"},
+ {name:"рассвет",sky:"#422b52",mist:"#a75558",deep:"#261b3b",sun:"#ffe2a0",line:"255,144,157",shine:"255,212,129"},
+ {name:"север",sky:"#0a2034",mist:"#255351",deep:"#061525",sun:"#d6ffe8",line:"117,244,175",shine:"188,255,219"}
+];
+let theme=0,w=0,h=0,k=1,t=0,last=0,raf=0,paused=reduce,drag=false,lastDrop=-1,dropCount=0,ripples=[];
+function resize(){const r=c.getBoundingClientRect();w=Math.round(r.width);h=Math.round(r.height);k=Math.min(devicePixelRatio||1,2);c.width=Math.round(w*k);c.height=Math.round(h*k);g.setTransform(k,0,0,k,0,0);draw();}
+function project(z){return h*(.39+.61*Math.pow(z,1.3));}
+function drop(x,y){const z=Math.pow(Math.max(0,Math.min(1,(y/h-.39)/.61)),1/1.3);
+ripples.push({x:x/w,z,t});if(ripples.length>17)ripples.shift();dropCount++;c.dataset.drops=String(dropCount);
+if(paused){t+=.22;draw();}}
+let seed=51;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+const stars=Array.from({length:92},()=>[rand(),rand(),rand()]);
+function draw(){
+ if(!w||!h)return;
+ const e=themes[theme],hz=h*.39,sx=w*.61,sy=h*.255,r=Math.min(w,h)*.081;
+ const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,e.sky);sky.addColorStop(.4,e.mist);sky.addColorStop(.72,e.deep);sky.addColorStop(1,e.deep);
+ g.fillStyle=sky;g.fillRect(0,0,w,h);
+ for(const [x,y,a] of stars){g.globalAlpha=(.15+a*.65)*(theme===1?.4:1);g.fillStyle=e.sun;g.fillRect(x*w,10+y*(hz-19),a>.96?1.7:1,1);}
+ g.globalAlpha=1;
+ const glow=g.createRadialGradient(sx,sy,r*.3,sx,sy,r*3.4);glow.addColorStop(0,e.sun+"75");glow.addColorStop(1,e.sun+"00");g.fillStyle=glow;g.fillRect(sx-r*3.4,sy-r*3.4,r*6.8,r*6.8);g.fillStyle=e.sun;g.beginPath();g.arc(sx,sy,r,0,Math.PI*2);g.fill();
+ g.fillStyle=e.deep;g.beginPath();g.moveTo(0,hz);for(let x=0;x<=w+7;x+=7){let z=x/w;let y=hz-h*.03*(.6+.32*Math.sin(z*61)+.36*Math.sin(z*28))*(.13+.87*Math.pow(Math.sin(Math.PI*z),4));g.lineTo(x,y);}g.lineTo(w,hz+9);g.lineTo(0,hz+9);g.closePath();g.fill();
+ const steps=Math.max(68,Math.min(120,Math.round(w/7)));
+ ripples=ripples.filter(d=>t-d.t<3.7);
+ for(let row=1;row<=48;row++){
+  const z=row/48,base=project(z),amp=1+z*13;
+  let points=[];
+  for(let col=0;col<=steps;col++){
+   const x=col/steps,xx=x*w;
+   let y=base+amp*(.48*Math.sin(x*17+z*28-t*1.35)+.25*Math.sin(x*37-z*19+t*1.08)+.19*Math.sin(x*60+z*41+t*.67));
+   for(const d of ripples){const age=t-d.t,dist=Math.hypot((x-d.x)*1.3,(z-d.z)*.92),front=dist-age*.24;
+    if(Math.abs(front)<.27)y+=Math.sin(front*94)*Math.exp(-front*front*165)*Math.exp(-age*1.08)*z*34;}
+   points.push([xx,y]);
+  }
+  g.beginPath();for(let j=0;j<points.length;j++){const [x,y]=points[j];if(j===0)g.moveTo(x,y);else g.lineTo(x,y);}
+  g.strokeStyle="rgba("+e.line+","+(z*.34+.13)+")";g.lineWidth=.65+z*.55;g.stroke();
+  const from=Math.max(0,Math.round((.608-z*.15)*steps));const to=Math.min(steps,Math.round((.614+z*.15)*steps));
+  g.beginPath();for(let j=from;j<=to;j++){const [x,y]=points[j];if(j===from)g.moveTo(x,y);else g.lineTo(x,y);}
+  g.strokeStyle="rgba("+e.shine+","+(0.10+0.58*Math.pow(0.5+0.5*Math.sin(z*75+t*1.9),3))+")";g.stroke();
+ }
+}
+function tick(now){if(paused){raf=0;return;}if(last)t+=Math.min(.045,(now-last)/1000);last=now;draw();raf=requestAnimationFrame(tick);}
+function begin(){if(!paused&&!raf){last=0;raf=requestAnimationFrame(tick);}}
+function sync(){by("freeze").textContent=paused?"Оживить":"Замереть";by("freeze").setAttribute("aria-pressed",String(paused));}
+function pointer(e){const r=c.getBoundingClientRect();drop(e.clientX-r.left,e.clientY-r.top);}
+c.addEventListener("pointerdown",e=>{if(e.button!==0||!e.isPrimary)return;drag=true;lastDrop=performance.now();c.setPointerCapture(e.pointerId);pointer(e);});
+c.addEventListener("pointermove",e=>{if(!drag||!e.isPrimary)return;const now=performance.now();if(now-lastDrop<75)return;lastDrop=now;pointer(e);});
+for(const event of ["pointerup","pointercancel","lostpointercapture"])c.addEventListener(event,()=>drag=false);
+c.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();drop(w*.45+Math.sin(dropCount)*w*.22,h*.74);}});
+by("theme").onclick=()=>{theme=(theme+1)%themes.length;by("theme").textContent="Свет: "+themes[theme].name;draw();};
+by("freeze").onclick=()=>{paused=!paused;sync();begin();};
+by("save").onclick=()=>{c.toBlob(blob=>{if(!blob){by("status").textContent="КАДР НЕ СОХРАНИЛСЯ";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="карманное-море.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);by("status").textContent="КАДР ГОТОВ";},"image/png");};
+addEventListener("resize",resize);sync();resize();begin();
+</script></body></html>
